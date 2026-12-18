@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Central">
+<title>Central Muse</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icone-central-muse-256.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<style>
+:root{
+  --bg:#0a0a0c;--bg-2:#101013;--card:#141418;--card-2:#191920;--line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.14);
+  --txt:#f4f4f5;--mut:#a1a1aa;--mut-2:#71717a;--acc:#f97316;--acc-2:#fb923c;--acc-rgb:249,115,22;--acc-soft:rgba(var(--acc-rgb),.12);
+  --ok:#4ade80;--warn:#facc15;--err:#f87171;--info:#60a5fa;
+  --radius:18px;--radius-sm:10px;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:radial-gradient(900px 420px at 85% -10%,rgba(var(--acc-rgb),.08),transparent 60%),var(--bg);color:var(--txt);line-height:1.5;font-size:15px;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(var(--acc-rgb),.35)}
+button{font:inherit;background:var(--acc);color:#181002;border:1px solid transparent;border-radius:var(--radius-sm);padding:0 18px;min-height:44px;font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s ease,border-color .15s ease,transform .05s ease;white-space:nowrap}
+button:hover{background:var(--acc-2)}
+button:active{transform:translateY(1px)}
+button.ghost{background:transparent;color:var(--mut);border-color:var(--line);font-weight:500}
+button.ghost:hover{background:var(--card-2);color:var(--txt);border-color:var(--line-2)}
+button.danger{background:transparent;color:var(--err);border-color:rgba(248,113,113,.35);font-weight:500}
+button.danger:hover{background:rgba(248,113,113,.1);color:#fca5a5;border-color:rgba(248,113,113,.55)}
+button.danger-solid{background:#dc2626;color:#fff}
+button.danger-solid:hover{background:#ef4444}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button.small{min-height:38px;padding:0 12px;font-size:13px;border-radius:9px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid rgba(var(--acc-rgb),.65);outline-offset:2px}
+select{font:inherit;background:var(--bg-2);color:var(--txt);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px;font-size:15px;min-height:48px;cursor:pointer}
+select:focus{border-color:rgba(var(--acc-rgb),.55);outline:none;box-shadow:0 0 0 3px rgba(var(--acc-rgb),.14)}
+input,textarea{width:100%;font:inherit;background:var(--bg-2);color:var(--txt);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px;font-size:15px;transition:border-color .15s ease}
+input::placeholder,textarea::placeholder{color:var(--mut-2)}
+input:focus,textarea:focus{border-color:rgba(var(--acc-rgb),.55);outline:none;box-shadow:0 0 0 3px rgba(var(--acc-rgb),.14)}
+textarea{resize:vertical;min-height:52px}
+.hidden{display:none!important}
+.mut{color:var(--mut);font-size:13.5px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* ---------- autenticação ---------- */
+.auth{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.auth-card{width:100%;max-width:400px;background:linear-gradient(180deg,#18181e 0%,#121216 55%,#0f0f12 100%);border:1px solid var(--line);border-radius:22px;padding:36px 32px 30px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),var(--shadow);animation:card-in .55s cubic-bezier(.22,.8,.32,1) both}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:38px;height:38px;object-fit:contain;flex:none;filter:drop-shadow(0 6px 14px rgba(var(--acc-rgb),.35))}
+.brand h1{font-size:20px;margin:0;letter-spacing:-.02em;font-weight:700}
+.brand h1 span{color:var(--acc-2)}
+.auth-card .sub{color:var(--mut);font-size:14px;margin:18px 0 22px}
+.auth-card .sub strong{color:var(--txt);font-weight:600}
+.field{margin-bottom:12px}
+.auth-card button{width:100%;min-height:48px;font-size:15px;margin-top:4px}
+.err{color:var(--err);font-size:13.5px;min-height:20px;margin:12px 0 0}
+.err:empty{margin:0;min-height:0}
+.err.info{color:var(--ok)}
+
+/* ---------- topo ---------- */
+header{position:sticky;top:0;z-index:20;background:rgba(10,10,12,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.header-in{max-width:1440px;margin:0 auto;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.header-in .brand-mark{width:34px;height:34px}
+.header-in h1{font-size:17px;white-space:nowrap}
+.brand-sub{color:var(--mut-2);font-size:12.5px;margin-top:1px}
+.header-actions{display:flex;align-items:center;gap:10px;flex:none}
+.icon-btn{width:44px;min-height:44px;padding:0;background:transparent;color:var(--txt);border:1px solid var(--line);border-radius:var(--radius-sm)}
+.icon-btn:hover{background:var(--card-2);border-color:rgba(var(--acc-rgb),.45);color:var(--acc-2)}
+.icon-btn svg{display:block}
+
+/* ---------- menu lateral ---------- */
+.menu-backdrop{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s ease}
+.menu-backdrop.open{opacity:1;pointer-events:auto}
+.side-menu{position:fixed;top:0;right:0;z-index:45;width:min(340px,88vw);height:100dvh;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#18181e 0%,#121216 55%,#0f0f12 100%);border-left:1px solid var(--line-2);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),-24px 0 48px -16px rgba(0,0,0,.7);padding:20px;transform:translateX(105%);visibility:hidden;transition:transform .32s cubic-bezier(.22,.8,.32,1),visibility 0s linear .32s}
+.side-menu.open{transform:translateX(0);visibility:visible;transition:transform .32s cubic-bezier(.22,.8,.32,1)}
+.side-menu-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.side-menu-head h3{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
+.menu-section{margin-bottom:28px}
+.menu-section>h4{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mut-2);margin:0 0 14px}
+.menu-section .accent-label{display:block;font-size:14px;font-weight:600;margin-bottom:10px}
+.menu-section .accent-note{display:block;color:var(--mut-2);font-size:12.5px;margin-top:12px;line-height:1.5}
+.menu-section .menu-note{color:var(--mut-2);font-size:12.5px;line-height:1.5;margin:0 0 14px}
+.menu-section button{width:100%}
+.menu-section .accent-dot{width:38px;flex:none}
+
+/* ---------- layout ---------- */
+main{max-width:1440px;margin:0 auto;padding:28px 20px 56px}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.page-head h2{font-size:24px;letter-spacing:-.02em;margin:0;font-weight:700}
+.page-head p{color:var(--mut);margin:4px 0 0;font-size:14px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:linear-gradient(180deg,#18181e,#121216);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:13px;color:var(--mut);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.stat strong{color:var(--txt);font-size:15px;margin-right:5px;font-variant-numeric:tabular-nums}
+.stat.alert strong{color:var(--acc-2)}
+section{margin-bottom:28px}
+.section-head{display:flex;align-items:baseline;gap:6px 10px;margin-bottom:14px;flex-wrap:wrap}
+.section-head h3{font-size:15px;font-weight:600;margin:0;letter-spacing:-.01em}
+.section-head span{color:var(--mut-2);font-size:13px}
+.card{background:linear-gradient(180deg,#18181e 0%,#121216 55%,#0f0f12 100%);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),var(--shadow);transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.card h3{font-size:15px;font-weight:600;margin:0 0 6px;letter-spacing:-.01em}
+.card .hint{color:var(--mut);font-size:13.5px;margin:0 0 16px;max-width:640px}
+
+/* desktop em duas colunas, sem espaço vazio: topo e parte de baixo */
+.top-row,.bottom-row{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:28px;align-items:start}
+.top-row{align-items:stretch}
+.top-row>section,.bottom-row>section{display:flex;flex-direction:column}
+.top-row .card{flex:1}
+.top-row>section,.bottom-row>section{margin-bottom:0;min-width:0}
+@media(min-width:900px){
+  .top-row,.bottom-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .bottom-row{align-items:stretch}
+  .bottom-row .card{display:flex;flex-direction:column;min-height:0;height:580px;flex:none}
+  #history,#summaries{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:auto;scrollbar-width:none;padding-right:4px}
+  #history::-webkit-scrollbar,#summaries::-webkit-scrollbar{display:none;width:0;height:0}
+}
+.owner-row{display:flex;gap:10px;flex-wrap:wrap}
+.owner-row input{flex:1;min-width:0}
+
+/* comando em massa */
+.bulk-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:8px 14px 8px 11px;font-size:13.5px;color:var(--mut);cursor:pointer;min-height:38px;transition:border-color .15s ease,color .15s ease,background .15s ease;user-select:none}
+.chip:hover{border-color:var(--line-2);color:var(--txt)}
+.chip input{width:16px;height:16px;accent-color:var(--acc);margin:0;flex:none;cursor:pointer}
+.chip:has(input:checked){color:var(--txt);border-color:rgba(var(--acc-rgb),.5);background:var(--acc-soft)}
+
+/* grade de empresas */
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.grid>*,section,.card{min-width:0}
+@media(min-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1440px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.company{display:flex;flex-direction:column;padding:20px}
+.company.inactive{opacity:.55}
+.company-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.avatar{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(var(--acc-rgb),.22),var(--card-2) 70%);border:1px solid rgba(var(--acc-rgb),.35);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:var(--acc-2);flex:none;box-shadow:0 0 0 4px rgba(var(--acc-rgb),.07),0 8px 20px -8px rgba(var(--acc-rgb),.55)}
+.company-name{font-weight:600;font-size:16px;letter-spacing:-.01em;line-height:1.25;word-break:break-word}
+.company-contact{color:var(--mut-2);font-size:12.5px;margin-top:2px}
+.vigia{font-size:12.5px;margin-top:3px;color:var(--mut)}
+.vigia strong{font-weight:600}
+.vigia.ok strong{color:var(--ok)}
+.vigia.warn strong{color:var(--warn)}
+.vigia.off strong{color:var(--err)}
+.pill{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--mut-2)}
+.pill.on{color:var(--ok);border-color:rgba(74,222,128,.35)}
+.pill.on .dot{background:var(--ok);box-shadow:0 0 0 3px rgba(74,222,128,.15)}
+.meta{border-top:1px solid var(--line);padding:12px 0 2px;margin-bottom:6px}
+.meta-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut-2);margin-bottom:4px}
+.meta-text{font-size:14px;color:#d4d4d8;overflow-wrap:anywhere;max-height:118px;overflow-y:auto;overscroll-behavior:auto;scrollbar-width:none;padding-right:4px}
+.meta-text::-webkit-scrollbar{display:none;width:0;height:0}
+.meta-text.empty{color:var(--mut-2)}
+.badge{display:inline-flex;align-items:center;gap:6px;transition:color .3s ease,border-color .3s ease,background .3s ease;font-size:11.5px;font-weight:600;padding:3px 10px 3px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mut);vertical-align:1px;white-space:nowrap}
+.badge .st-ico{width:14px;height:14px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:10px;line-height:1}
+.b-pendente{color:var(--warn);border-color:rgba(250,204,21,.45);background:rgba(250,204,21,.07)}
+.b-pendente .st-ico{border:2px solid rgba(250,204,21,.3);border-top-color:var(--warn);animation:st-spin .8s linear infinite}
+.b-executando{color:var(--info);border-color:rgba(96,165,250,.45);background:rgba(96,165,250,.08)}
+.b-executando .st-ico{border:2px solid rgba(96,165,250,.3);border-top-color:var(--info);animation:st-spin .8s linear infinite}
+@keyframes st-spin{to{transform:rotate(360deg)}}
+.b-respondido{color:var(--ok);border-color:rgba(74,222,128,.45);background:rgba(74,222,128,.08)}
+.b-respondido .st-ico{border:1.5px solid var(--ok);color:var(--ok);font-weight:800}
+.b-erro{color:var(--err);border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.07)}
+.b-erro .st-ico{border:1.5px solid var(--err);color:var(--err);font-weight:800}
+.b-aguardando_aprovacao{color:var(--acc-2);border-color:rgba(var(--acc-rgb),.5);background:rgba(var(--acc-rgb),.08)}
+.b-aguardando_aprovacao .st-ico{border:1.5px solid var(--acc-2);color:var(--acc-2);font-weight:800}
+.company-response{margin-top:10px;background:rgba(74,222,128,.06);border:1px solid rgba(74,222,128,.28);border-radius:12px;padding:12px 14px}
+.company-response-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.company-response-head .meta-label{margin-bottom:0}
+.company-response .meta-label{color:var(--ok)}
+.company-response-text{font-size:14px;color:#e4e4e7;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.55;max-height:168px;overflow-y:auto;overscroll-behavior:auto;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;padding-right:6px;scrollbar-width:none}
+.company-response-text::-webkit-scrollbar,.response-modal-text::-webkit-scrollbar{display:none;width:0;height:0}
+.company-response .cmd-source{margin-top:8px}
+button.expand-response{min-height:34px;padding:0 11px;font-size:12.5px;border-radius:99px;flex:none}
+.response-modal{width:100%;max-width:820px;height:min(88dvh,820px);background:linear-gradient(180deg,#18181e,#121216);animation:modal-in .28s cubic-bezier(.22,.8,.32,1) both;border:1px solid var(--line-2);border-radius:20px;padding:24px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.response-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.response-modal-head h3{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+.response-modal-company{color:var(--mut);font-size:13.5px}
+.response-modal-command{color:var(--mut);font-size:14px;margin:16px 0 12px;overflow-wrap:anywhere}
+.response-modal-command strong{color:var(--txt)}
+.response-modal-text{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;background:var(--bg-2);border:1px solid var(--line);border-radius:14px;padding:18px;font-size:16px;line-height:1.65;color:#e4e4e7;overflow-wrap:anywhere;white-space:pre-wrap;scrollbar-width:none}
+.response-modal .cmd-source{margin-top:12px}
+.response-modal.waiting{border-color:rgba(var(--acc-rgb),.45)}
+.response-modal.failed{border-color:rgba(248,113,113,.45)}
+.company-response.waiting{background:rgba(var(--acc-rgb),.06);border-color:rgba(var(--acc-rgb),.32)}
+.company-response.waiting .meta-label{color:var(--acc-2)}
+.company-response.failed{background:rgba(248,113,113,.06);border-color:rgba(248,113,113,.32)}
+.company-response.failed .meta-label{color:var(--err)}
+.composer{display:flex;gap:8px;margin-top:auto;padding-top:16px}
+.composer input{flex:1;min-width:0}
+.voice-wrap{position:relative;flex:1;min-width:0}
+.voice-wrap textarea{padding-right:54px}
+.voice-wrap input{padding-right:50px}
+.voice-wrap textarea{display:block}
+.mic-btn{position:absolute;right:7px;bottom:7px;width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;background:transparent;color:var(--mut);border:1px solid var(--line)}
+.composer .voice-wrap input{min-height:48px}
+.composer .mic-btn{top:50%;bottom:auto;transform:translateY(-50%)}
+.composer .mic-btn:active{transform:translateY(calc(-50% + 1px))}
+.mic-btn:hover{background:var(--card-2);color:var(--acc-2);border-color:rgba(var(--acc-rgb),.5)}
+.mic-btn svg{display:block;width:17px;height:17px}
+.mic-btn.listening{background:var(--acc);color:#181002;border-color:transparent;animation:mic-pulse 1.25s ease-out infinite}
+@keyframes mic-pulse{0%{box-shadow:0 0 0 0 rgba(var(--acc-rgb),.45)}70%{box-shadow:0 0 0 8px rgba(var(--acc-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--acc-rgb),0)}}
+.voice-msg{color:var(--acc-2);font-size:13px;font-weight:600}
+.voice-status{display:none;color:var(--acc-2);font-size:12.5px;font-weight:600;margin-top:8px}
+.voice-status.on{display:block}
+.company-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.company-actions button{flex:1;min-width:0;white-space:normal;padding:6px 8px;font-size:12.5px;line-height:1.25}
+.prompt-box{margin-top:16px}
+.key-block{border:1px solid rgba(var(--acc-rgb),.5);background:var(--acc-soft);border-radius:12px;padding:14px 16px;margin:12px 0}
+.key-block .meta-label{color:var(--acc-2)}
+.key-value{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;word-break:break-all;background:var(--bg-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0 10px;color:#e4e4e7}
+.key-block p{margin:0 0 10px;font-size:13.5px;color:var(--mut)}
+.install-steps{margin:12px 0 4px;padding-left:20px;color:var(--mut);font-size:14px}
+.install-steps li{margin-bottom:6px}
+.install-steps strong{color:var(--txt)}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:12px;line-height:1.55;max-height:320px;overflow:auto;color:#d4d4d8;margin:12px 0}
+.empty-state{border:1px dashed var(--line-2);border-radius:var(--radius);padding:36px 24px;text-align:center;color:var(--mut)}
+.empty-state strong{color:var(--txt);display:block;font-size:16px;margin-bottom:6px}
+
+/* histórico */
+.history-card{padding:16px 22px 6px}
+.history-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.history-tools label{color:var(--mut);font-size:13.5px;font-weight:600}
+.history-tools select{min-width:220px;flex:0 1 320px}
+.cmd{border-top:1px solid var(--line)}
+.cmd:first-child{border-top:0}
+.cmd-row{width:100%;justify-content:flex-start;background:transparent;border:0;color:var(--txt);display:flex;align-items:center;gap:10px;flex-wrap:wrap;text-align:left;padding:14px 2px;min-height:52px;font-weight:500;white-space:normal}
+.cmd-row:hover{background:transparent;color:var(--txt)}
+.cmd-row strong{font-size:14.5px}
+.cmd-row .when{color:var(--mut-2);font-size:12.5px;margin-left:auto;white-space:nowrap}
+.cmd-chev{flex:none;width:26px;height:26px;border:1px solid var(--line);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px;transition:transform .18s ease}
+.cmd.open .cmd-chev{transform:rotate(90deg)}
+.cmd-body{padding:2px 2px 18px}
+.cmd-meta{color:var(--mut-2);font-size:12.5px;margin-top:8px}
+.cmd-q-label{color:var(--mut-2);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:4px 0 6px}
+.cmd-text{font-size:14.5px;overflow-wrap:anywhere}
+.cmd-response{margin-top:10px;background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:#e4e4e7;overflow-wrap:anywhere;white-space:pre-wrap}
+.cmd-source{color:var(--mut-2);font-size:12.5px;margin-top:8px}
+.cmd-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+/* celular */
+@media(max-width:699px){
+  body{font-size:15px}
+  .header-in{padding:12px;gap:10px}
+  .brand-sub{display:none}
+  #btnAdd{min-height:44px;padding:0 9px;font-size:11.5px}
+  .header-actions{gap:8px}
+  .icon-btn{width:40px;min-height:44px}
+  .header-in .brand{gap:8px;min-width:0}
+  .header-in .brand-mark{width:28px;height:28px}
+  .header-in h1{font-size:14.5px}
+  main{padding:20px 14px 48px}
+  .page-head h2{font-size:21px}
+  .card{padding:18px}
+  .company{padding:18px}
+  .composer input{min-height:52px}
+  .composer button{min-height:52px;padding:0 20px}
+  .voice-wrap textarea,.voice-wrap input{padding-right:58px}
+  .mic-btn{width:44px;height:44px;min-height:44px;padding:0;right:6px;bottom:6px}
+  .mic-btn svg{width:19px;height:19px}
+  .composer .mic-btn{width:44px;height:44px;min-height:44px;padding:0;bottom:auto}
+  .company-actions button{min-height:44px;white-space:normal;padding:6px 8px}
+  .badge{white-space:normal}
+  .bulk-actions button{width:100%;min-height:48px}
+  .chip{min-height:42px}
+  .history-card{padding:14px 18px 2px}
+  .cmd-row .when{margin-left:0}
+  .history-tools select{flex:1 1 100%;min-height:52px;font-size:16px}
+  .cmd-row{min-height:56px}
+  .auth-card{padding:30px 24px 26px}
+  .company-response-text{max-height:180px}
+  #responseModal{padding:10px}
+  .response-modal{height:calc(100dvh - 20px);max-height:none;border-radius:18px;padding:18px}
+  .response-modal-text{font-size:16px;padding:16px}
+}
+.sec-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+@media(min-width:900px){.sec-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}.sec-grid>.card{display:flex;flex-direction:column;min-height:0}.sec-grid .audit-list{flex:1 1 0;min-height:0;overscroll-behavior:auto}}
+/* resumos do dia e estado */
+.summary-alert{border:1px solid rgba(var(--acc-rgb),.5);background:rgba(var(--acc-rgb),.08);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+.summary-alert strong{color:var(--acc-2)}
+.summary-alert button{margin-top:8px}
+.summary-item{border-top:1px solid var(--line);padding:14px 0}
+.summary-item:first-of-type{border-top:0;padding-top:2px}
+.summary-item:last-child{padding-bottom:2px}
+.summary-item-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.summary-item-head strong{font-size:14.5px}
+.summary-when{color:var(--mut-2);font-size:12.5px;margin-left:auto;white-space:nowrap}
+.summary-text{margin-top:8px;background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:#e4e4e7;overflow-wrap:anywhere;white-space:pre-wrap;max-height:168px;overflow-y:auto;overscroll-behavior:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.summary-text::-webkit-scrollbar{display:none;width:0;height:0}
+.summary-empty{margin-top:8px;color:var(--mut-2);font-size:13.5px}
+.qr-wrap{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;margin:14px 0}
+.qr-box{background:#fff;border-radius:12px;padding:12px;line-height:0}
+.qr-box img{width:180px;height:180px}
+.manual-key{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;letter-spacing:.06em;word-break:break-all;background:var(--bg-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.steps{margin:0 0 14px;padding-left:20px;color:var(--mut);font-size:14px}
+.steps li{margin-bottom:6px}
+.audit-list{overflow:auto;scrollbar-width:none}
+.audit-list::-webkit-scrollbar{display:none;width:0;height:0}
+.audit-item{display:flex;gap:10px;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
+.audit-item:first-child{border-top:0}
+.audit-item .when{color:var(--mut-2);white-space:nowrap;font-size:12.5px}
+.banner{border:1px solid rgba(var(--acc-rgb),.45);background:var(--acc-soft);border-radius:var(--radius);padding:16px 18px;margin-bottom:20px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.banner strong{display:block;font-size:15px}
+.banner span{color:var(--mut);font-size:13.5px}
+.modal-backdrop{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.68);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;animation:fade-in .2s ease both}
+.modal{width:100%;max-width:460px;background:linear-gradient(180deg,#18181e,#121216);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),var(--shadow);animation:modal-in .28s cubic-bezier(.22,.8,.32,1) both;border:1px solid rgba(248,113,113,.35);border-radius:20px;padding:26px;box-shadow:var(--shadow)}
+.modal h3{font-size:19px;margin:0 0 10px;letter-spacing:-.01em}
+.modal p{color:var(--mut);font-size:14.5px;margin:0 0 14px}
+.modal p strong{color:var(--txt)}
+.modal .field{margin:16px 0 6px}
+.modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.modal-actions button{flex:1;min-height:48px}
+
+/* ---------- animações e efeitos (referência dashboard premium) ---------- */
+@keyframes card-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+@keyframes modal-in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes badge-pop{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes resp-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cmd-open{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.card-enter{animation:card-in .55s cubic-bezier(.22,.8,.32,1) both}
+.badge-pop{animation:badge-pop .45s cubic-bezier(.22,.8,.32,1)}
+.company-response.resp-in{animation:resp-in .4s cubic-bezier(.22,.8,.32,1) both}
+.cmd-body.just-opened{animation:cmd-open .28s ease both}
+@media(hover:hover) and (min-width:700px){
+  .card:hover{transform:translateY(-3px);border-color:rgba(var(--acc-rgb),.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 20px 42px -18px rgba(0,0,0,.75),0 0 0 1px rgba(var(--acc-rgb),.14),0 14px 34px -14px rgba(var(--acc-rgb),.45)}
+  button:not(.ghost):not(.danger):not(.cmd-row):hover{box-shadow:0 10px 24px -10px rgba(var(--acc-rgb),.65)}
+  .chip:hover{transform:translateY(-1px)}
+}
+.chip{transition:border-color .15s ease,color .15s ease,background .15s ease,transform .15s ease}
+.accent-dots{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.accent-dot{width:38px;height:38px;min-height:38px;border-radius:50%;padding:0;border:2px solid rgba(255,255,255,.16);cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+.accent-dot:hover{transform:scale(1.12)}
+.accent-dot.active{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.18),0 8px 20px -6px currentColor;transform:scale(1.08)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);animation:toast-in .3s cubic-bezier(.22,.8,.32,1) both;background:#14532d;color:#dcfce7;padding:12px 18px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);z-index:60;max-width:90vw;text-align:center}
+</style>
+<script>
+try{var _acc={laranja:["#f97316","#fb923c","249,115,22"],lima:["#84cc16","#a3e635","132,204,22"],ciano:["#06b6d4","#22d3ee","6,182,212"],roxo:["#8b5cf6","#a78bfa","139,92,246"],rosa:["#ec4899","#f472b6","236,72,153"]}[localStorage.getItem("central-accent")];if(_acc){var _r=document.documentElement.style;_r.setProperty("--acc",_acc[0]);_r.setProperty("--acc-2",_acc[1]);_r.setProperty("--acc-rgb",_acc[2]);}}catch(e){}
+</script>
+</head>
+<body>
+<div id="setup" class="auth hidden">
+  <div class="auth-card">
+    <div class="brand"><img class="brand-mark" src="/icone-central-muse-256.png" alt="Ícone da Central Muse"><h1>Central <span>Muse</span></h1></div>
+    <p class="sub"><strong>Primeiro acesso.</strong> Crie a senha do dashboard. Ela é pedida uma única vez; depois, o acesso é pelo login normal. Guarde a senha em lugar seguro.</p>
+    <div class="field"><input id="setupOwnerName" placeholder="Seu nome (entra no prompt de instalação)" autocomplete="name"></div>
+    <div class="field"><input id="setupPassword" type="password" placeholder="Nova senha (mínimo 8 caracteres)" autocomplete="new-password"></div>
+    <div class="field"><input id="setupConfirm" type="password" placeholder="Confirme a senha" autocomplete="new-password"></div>
+    <button id="btnSetup">Criar senha</button>
+    <p id="setupErr" class="err"></p>
+  </div>
+</div>
+
+<div id="login" class="auth hidden">
+  <div class="auth-card">
+    <div class="brand"><img class="brand-mark" src="/icone-central-muse-256.png" alt="Ícone da Central Muse"><h1>Central <span>Muse</span></h1></div>
+    <p class="sub">Todas as suas empresas num lugar só. Entre para comandar e acompanhar cada conta.</p>
+    <div class="field"><input id="password" type="password" placeholder="Senha" autocomplete="current-password"></div>
+    <div class="field hidden" id="codeField"><input id="loginCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Código do celular (6 dígitos) ou de recuperação"></div>
+    <button id="btnLogin">Entrar</button>
+    <p id="loginErr" class="err"></p>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+<header>
+  <div class="header-in">
+    <div class="brand">
+      <img class="brand-mark" src="/icone-central-muse-256.png" alt="Ícone da Central Muse">
+      <div>
+        <h1>Central <span>Muse</span></h1>
+        <div class="brand-sub">Comando das suas empresas</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btnAdd">+ Adicionar conta/empresa</button>
+      <button id="btnMenu" class="icon-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="sideMenu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<div id="menuBackdrop" class="menu-backdrop"></div>
+<aside id="sideMenu" class="side-menu" role="dialog" aria-modal="true" aria-labelledby="sideMenuTitle" aria-hidden="true">
+  <div class="side-menu-head">
+    <h3 id="sideMenuTitle">Menu</h3>
+    <button id="btnMenuClose" class="icon-btn" type="button" aria-label="Fechar menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <nav aria-label="Opções da central">
+    <div class="menu-section">
+      <h4>Aparência</h4>
+      <span class="accent-label">Cor de destaque</span>
+      <div class="accent-dots" id="accentDots" role="group" aria-label="Cor de destaque da interface"></div>
+      <span class="accent-note">Troca botões, destaques e halos da interface inteira. A escolha fica guardada neste navegador e não afeta os dados das empresas.</span>
+    </div>
+    <div class="menu-section">
+      <h4>Conta</h4>
+      <span class="accent-label">Trocar senha</span>
+      <p class="menu-note">Ao trocar, as sessões de outros navegadores são encerradas. Este aparelho continua logado.</p>
+      <div class="field"><input id="newPassword" type="password" placeholder="Nova senha (mínimo 8 caracteres)" autocomplete="new-password"></div>
+      <div class="field"><input id="newPasswordConfirm" type="password" placeholder="Confirme a nova senha" autocomplete="new-password"></div>
+      <div class="field hidden" id="passwordCodeField"><input id="passwordCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Código do celular (6 dígitos)"></div>
+      <button id="btnPasswordChange" type="button">Trocar senha</button>
+      <p id="passwordChangeMsg" class="err" aria-live="polite"></p>
+    </div>
+    <div class="menu-section">
+      <h4>Aplicativo</h4>
+      <span class="accent-label">Instalar na tela inicial</span>
+      <p class="menu-note"><strong style="color:var(--txt)">iPhone:</strong> abra a Central no <strong style="color:var(--txt)">Safari</strong>, toque em <strong style="color:var(--txt)">Compartilhar</strong> e depois em <strong style="color:var(--txt)">Adicionar à Tela de Início</strong>. Ela passa a abrir como aplicativo, em tela cheia.</p>
+      <p class="menu-note"><strong style="color:var(--txt)">Android:</strong> use <strong style="color:var(--txt)">Instalar aplicativo</strong> no menu do navegador, quando aparecer, ou o botão abaixo.</p>
+      <button id="btnInstallApp" type="button" class="hidden">Instalar aplicativo</button>
+      <p class="menu-note" style="margin-top:14px">Comando por voz no iPhone funciona no Safari. Teste o microfone no aplicativo instalado: se o iOS bloquear ali, dite pela aba do Safari.</p>
+    </div>
+    <!-- Novas seções do menu entram aqui, uma .menu-section por assunto. -->
+  </nav>
+</aside>
+<main>
+  <div class="page-head">
+    <div>
+      <h2>Empresas</h2>
+      <p>Envie comandos, leia respostas e acompanhe cada conta sem trocar de login.</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div id="totpBanner" class="banner hidden">
+    <div><strong>Proteja o acesso com código no celular</strong><span>Além da senha, o login passa a pedir o código do aplicativo autenticador. Leva um minuto para ativar.</span></div>
+    <button id="btnBannerTotp">Ativar agora</button>
+  </div>
+
+  <div class="top-row">
+<section>
+    <div class="section-head"><h3>Configurações</h3><span>Preencha antes de gerar o prompt de instalação</span></div>
+    <div class="card config-card">
+      <h3>Nome do dono</h3>
+      <p class="hint">Este nome entra no prompt de instalação de cada empresa. Preencha antes de adicionar.</p>
+      <div class="owner-row"><input id="ownerName" placeholder="Seu nome" autocomplete="name" style="flex:1;min-width:0"><button id="btnOwnerName">Salvar nome</button></div>
+      <p id="ownerNameMsg" class="mut"></p>
+    </div>
+  </section>
+<section>
+    <div class="section-head"><h3>Comando em massa</h3><span>Uma vez para várias empresas</span></div>
+    <div class="card bulk-card">
+    <h3>Comando para várias empresas</h3>
+    <p class="hint">Escreva uma vez e envie para todas as selecionadas. Cada conta responde só com os dados da própria empresa.</p>
+    <div class="voice-wrap"><textarea id="bulkText" rows="3" placeholder="Ex.: como foi ontem? Traga vendas, lucro, anúncios e alertas, com fonte e horário."></textarea><button type="button" class="mic-btn" data-voice-target="bulkText" aria-label="Ditar comando para várias empresas" aria-pressed="false" title="Ditar por voz"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg></button></div>
+    <div id="bulkChecks" class="chips"></div>
+    <div class="bulk-actions">
+      <button id="btnBulk">Enviar para as selecionadas</button>
+      <span id="bulkMsg" class="mut"></span><span id="bulkVoiceMsg" class="voice-msg" aria-live="polite"></span>
+    </div>
+    </div>
+  </section>
+  </div>
+
+  <section id="addBox" class="card hidden">
+    <h3>Nova conta/empresa</h3>
+    <p class="hint">Sem limite de contas. Ao adicionar, o sistema cria a mini tela, gera a chave própria e o sinal do vigia, e entrega o prompt de instalação pronto para colar naquela conta Muse.</p>
+    <p class="hint"><strong style="color:var(--txt)">Dica:</strong> cadastrar a empresa e colar o prompt é mais fácil pelo computador, onde cada conta Muse já está logada no navegador ou perfil daquela loja. No celular as outras contas não estão logadas. Instale pelo desktop e use o celular no dia a dia para comandar e ler respostas.</p>
+    <div class="row"><input id="newName" placeholder="Nome da empresa" style="flex:1;min-width:180px"><button id="btnCreate">Criar empresa</button></div>
+    <div id="newResult"></div>
+  </section>
+
+
+  <section>
+    <div class="section-head"><h3>Mini telas</h3><span id="gridCount"></span></div>
+    <div id="grid" class="grid"></div>
+  </section>
+
+
+  <section>
+    <div class="section-head"><h3>Segurança</h3><span>Código no celular e registro de acessos</span></div>
+    <div class="sec-grid">
+      <div class="card" id="securityCard">
+        <h3>Código de verificação no celular</h3>
+        <p class="hint" id="totpStatus">Carregando…</p>
+        <div id="totpOff">
+          <ol class="steps">
+            <li>Toque em <strong style="color:var(--txt)">Ativar código no celular</strong>.</li>
+            <li>Escaneie o QR code com um aplicativo autenticador (Google Authenticator, Microsoft Authenticator, 1Password e similares), ou digite a chave manual.</li>
+            <li>Digite o código de 6 dígitos que o aplicativo mostrar e confirme.</li>
+            <li>Guarde os códigos de recuperação em lugar seguro. Eles aparecem uma única vez.</li>
+          </ol>
+          <button id="btnTotpStart">Ativar código no celular</button>
+          <div id="totpSetup" class="hidden">
+            <div class="qr-wrap">
+              <div class="qr-box" id="qrBox"></div>
+              <div style="flex:1;min-width:200px">
+                <div class="meta-label">Chave manual (mostrada uma vez)</div>
+                <div class="manual-key" id="manualKey"></div>
+              </div>
+            </div>
+            <div class="row"><input id="totpConfirmCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Código de 6 dígitos" style="flex:1;min-width:160px"><button id="btnTotpConfirm">Confirmar e ativar</button><button class="ghost" id="btnTotpCancel" type="button">Cancelar</button></div>
+          </div>
+          <div id="recoveryBox"></div>
+        </div>
+        <div id="totpOn" class="hidden">
+          <p class="hint">Para desativar, informe a senha e um código válido do aplicativo. Sem os dois, nada muda.</p>
+          <div class="field"><input id="disablePassword" type="password" placeholder="Senha do dashboard" autocomplete="current-password"></div>
+          <div class="row"><input id="disableCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Código de 6 dígitos" style="flex:1;min-width:160px"><button class="ghost" id="btnTotpDisable">Desativar código</button></div>
+        </div>
+        <p id="securityMsg" class="err"></p>
+      </div>
+      <div class="card">
+        <h3>Registro de acessos</h3>
+        <p class="hint">Entradas, recusas, bloqueios e mudanças de segurança. Nenhuma senha, chave ou código fica guardado aqui.</p>
+        <div class="audit-list" id="auditList"><p class="mut">Carregando…</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="bottom-row">
+  <section id="historySection">
+    <div class="section-head"><h3>Histórico</h3><span>Últimos 10 comandos por loja · toque na setinha para abrir</span></div>
+    <div class="card history-card">
+      <div class="history-tools">
+        <label for="historyFilter">Loja</label>
+        <select id="historyFilter" aria-label="Filtrar histórico por loja"><option value="">Todas as lojas</option></select>
+      </div>
+      <div id="history"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h3>Resumos do dia e estado</h3><span>Resumo mais recente e vigia de cada empresa ativa</span></div>
+    <div class="card"><div id="summaries"></div></div>
+  </section>
+  </div>
+</main>
+</div>
+
+
+<div id="toast" class="toast hidden" role="status"></div>
+<div id="responseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="responseModalTitle">
+  <div id="responseModalCard" class="response-modal">
+    <div class="response-modal-head">
+      <div>
+        <h3 id="responseModalTitle">Resposta recebida</h3>
+        <div id="responseModalCompany" class="response-modal-company"></div>
+      </div>
+      <button id="btnResponseClose" class="ghost small" type="button">Fechar</button>
+    </div>
+    <div id="responseModalCommand" class="response-modal-command"></div>
+    <div id="responseModalText" class="response-modal-text" tabindex="0"></div>
+    <div id="responseModalSource" class="cmd-source"></div>
+  </div>
+</div>
+<div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+  <div class="modal">
+    <h3 id="deleteTitle">Excluir empresa</h3>
+    <p id="deleteText"></p>
+    <p>Para pausa temporária, cancele e use <strong>Desativar</strong>: o card fica guardado e você reativa depois. Excluir é para remover de vez.</p>
+    <div class="field"><input id="deleteConfirmName" placeholder="Digite o nome exato da empresa" autocomplete="off"></div>
+    <p id="deleteErr" class="err"></p>
+    <div class="modal-actions">
+      <button class="ghost" id="btnDeleteCancel">Cancelar</button>
+      <button class="danger-solid" id="btnDeleteConfirm" disabled>Excluir de vez</button>
+    </div>
+  </div>
+</div>
+
+<script src="/qrcode.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let state={companies:[],commands:[],summaries:[]};
+const promptCache={};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const statusLabel=s=>({"pendente":"Buscando","executando":"Executando","respondido":"Recebido","erro":"Erro","aguardando_aprovacao":"Aguardando aprovação"}[s]||String(s).replace("_"," "));
+const statusBadge=(s,extra)=>{const ico=(s==="pendente"||s==="executando")?'<span class="st-ico" aria-hidden="true"></span>':s==="respondido"?'<span class="st-ico" aria-hidden="true">✓</span>':s==="erro"?'<span class="st-ico" aria-hidden="true">!</span>':s==="aguardando_aprovacao"?'<span class="st-ico" aria-hidden="true">?</span>':'';return '<span class="badge b-'+s+(extra?" "+extra:"")+'" role="status" aria-label="'+statusLabel(s)+'">'+ico+statusLabel(s)+'</span>';};
+const badgeFor=cmd=>statusBadge(cmd.status,(!firstRender&&prevStatus[cmd.id]&&prevStatus[cmd.id]!==cmd.status)?"badge-pop":"");
+const fmt=t=>t?new Date(t).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"nunca";
+let openResponseId=null;
+let historyFilter="";
+const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let firstRender=true;
+let justOpenedId=null;
+const prevStatus={};
+const prevResponse={};
+const ACCENTS={
+  laranja:{label:"Laranja",acc:"#f97316",acc2:"#fb923c",rgb:"249,115,22"},
+  lima:{label:"Verde-lima",acc:"#84cc16",acc2:"#a3e635",rgb:"132,204,22"},
+  ciano:{label:"Ciano",acc:"#06b6d4",acc2:"#22d3ee",rgb:"6,182,212"},
+  roxo:{label:"Roxo",acc:"#8b5cf6",acc2:"#a78bfa",rgb:"139,92,246"},
+  rosa:{label:"Rosa",acc:"#ec4899",acc2:"#f472b6",rgb:"236,72,153"}
+};
+function currentAccent(){try{const v=localStorage.getItem("central-accent");return ACCENTS[v]?v:"laranja";}catch(e){return "laranja";}}
+function applyAccent(name){
+  const a=ACCENTS[name]||ACCENTS.laranja;
+  const r=document.documentElement.style;
+  r.setProperty("--acc",a.acc);r.setProperty("--acc-2",a.acc2);r.setProperty("--acc-rgb",a.rgb);
+  try{localStorage.setItem("central-accent",name);}catch(e){}
+  document.querySelectorAll(".accent-dot").forEach(d=>{
+    const on=d.dataset.accent===name;
+    d.classList.toggle("active",on);d.setAttribute("aria-pressed",on?"true":"false");
+  });
+}
+function renderAccentDots(){
+  const box=$("accentDots");if(!box)return;
+  const cur=currentAccent();
+  box.innerHTML=Object.entries(ACCENTS).map(([name,a])=>
+    `<button type="button" class="accent-dot${name===cur?" active":""}" data-accent="${name}" style="background:radial-gradient(circle at 35% 30%,${a.acc2},${a.acc} 72%);color:${a.acc}" aria-label="Cor de destaque ${a.label}" aria-pressed="${name===cur?"true":"false"}" title="${a.label}"></button>`
+  ).join("");
+  box.querySelectorAll(".accent-dot").forEach(d=>d.addEventListener("click",()=>applyAccent(d.dataset.accent)));
+}
+function animateCount(el,target){
+  if(reducedMotion||target===0){el.textContent=target;return;}
+  const dur=750,t0=performance.now();
+  const step=t=>{
+    const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);
+    el.textContent=Math.round(target*e);
+    if(k<1)requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function playEntrance(){
+  if(reducedMotion)return;
+  const els=document.querySelectorAll("#app .page-head,#app .card,#app .empty-state");
+  els.forEach((el,i)=>{el.style.animationDelay=Math.min(i*70,560)+"ms";el.classList.add("card-enter");});
+  setTimeout(()=>els.forEach(el=>{el.classList.remove("card-enter");el.style.animationDelay="";}),1800);
+}
+const historyOpen={};
+function historyIsOpen(cmd){return Object.prototype.hasOwnProperty.call(historyOpen,cmd.id)?historyOpen[cmd.id]:cmd.status==="aguardando_aprovacao";}
+window.focusHistory=id=>{historyFilter=id||"";render();const el=$("historySection");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});};
+function responseTitle(cmd){return cmd.status==="aguardando_aprovacao"?"Plano aguardando sua aprovação":cmd.status==="erro"?"Erro retornado":"Resposta recebida";}
+function fillResponseModal(cmd){
+  const company=state.companies.find(c=>c.id===cmd.companyId);
+  $("responseModalTitle").textContent=responseTitle(cmd);
+  $("responseModalCompany").textContent=(company?company.name:(cmd.companyName||"Empresa"))+" · "+statusLabel(cmd.status);
+  $("responseModalCommand").innerHTML="<strong>Comando:</strong> "+esc(cmd.text);
+  const modalText=$("responseModalText"),modalScroll=modalText.scrollTop;
+  modalText.textContent=cmd.response||"";
+  modalText.scrollTop=modalScroll;
+  $("responseModalSource").textContent=cmd.source?"Fonte: "+cmd.source:"";
+  $("responseModalCard").className="response-modal"+(cmd.status==="aguardando_aprovacao"?" waiting":cmd.status==="erro"?" failed":"");
+}
+window.openResponse=id=>{
+  const cmd=state.commands.find(c=>c.id===id&&c.response);
+  if(!cmd)return;
+  openResponseId=id;
+  fillResponseModal(cmd);
+  $("responseModal").classList.remove("hidden");
+  document.body.style.overflow="hidden";
+  setTimeout(()=>$("btnResponseClose").focus(),50);
+};
+function closeResponse(){
+  openResponseId=null;
+  $("responseModal").classList.add("hidden");
+  document.body.style.overflow="";
+}
+async function api(path,opts){const r=await fetch(path,Object.assign({headers:{"Content-Type":"application/json"}},opts||{}));const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||("HTTP "+r.status));return d;}
+let cleanupTriggered=false;
+function triggerCleanup(){
+  fetch("/api/companies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"process-cleanups"}),keepalive:true}).catch(()=>{});
+}
+function showToast(msg){
+  const t=$("toast");t.textContent=msg;t.classList.remove("hidden");
+  clearTimeout(showToast._h);showToast._h=setTimeout(()=>t.classList.add("hidden"),3500);
+}
+async function load(){
+  try{state=await api("/api/state");if(document.activeElement!==$("ownerName"))$("ownerName").value=state.ownerName||"";
+    if(state.cleanupPending>0&&!cleanupTriggered){cleanupTriggered=true;triggerCleanup();}$("login").classList.add("hidden");$("setup").classList.add("hidden");$("app").classList.remove("hidden");render();}
+  catch(e){
+    $("app").classList.add("hidden");
+    let needsSetup=false,totpEnabled=false;
+    try{const info=await api("/api/login");needsSetup=info.needsSetup===true;totpEnabled=info.totpEnabled===true;}catch(_){}
+    $("codeField").classList.toggle("hidden",!totpEnabled);
+    $("setup").classList.toggle("hidden",!needsSetup);
+    $("login").classList.toggle("hidden",needsSetup);
+  }
+}
+function lastSummary(id){return state.summaries.find(s=>s.companyId===id);}
+function lastCommand(id){return state.commands.find(c=>c.companyId===id);}
+function captureDrafts(){
+  const drafts={};
+  document.querySelectorAll("[id^='cmd-']").forEach(el=>{if(el.value)drafts[el.id]=el.value;});
+  const bulk=$("bulkText");if(bulk&&bulk.value)drafts.__bulk=bulk.value;
+  const checks=[...document.querySelectorAll(".bulkCheck")];
+  if(checks.length)drafts.__checks=checks.filter(x=>x.checked).map(x=>x.value);
+  return drafts;
+}
+function render(){
+  const drafts=captureDrafts();
+  const responseScrolls={};
+  document.querySelectorAll(".company-response-text[data-command-id]").forEach(el=>{responseScrolls[el.dataset.commandId]=el.scrollTop;});
+  const active=state.companies.filter(c=>c.active);
+  const pending=state.commands.filter(c=>c.status==="pendente"||c.status==="executando").length;
+  const waiting=state.commands.filter(c=>c.status==="aguardando_aprovacao").length;
+  $("stats").innerHTML=
+    `<div class="stat"><strong data-count="${active.length}">${active.length}</strong>${active.length===1?"empresa ativa":"empresas ativas"}</div>`+
+    `<div class="stat"><strong data-count="${pending}">${pending}</strong>em andamento</div>`+
+    (waiting?`<div class="stat alert"><strong data-count="${waiting}">${waiting}</strong>aguardando aprovação</div>`:"");
+  if(firstRender)document.querySelectorAll("#stats [data-count]").forEach(el=>animateCount(el,Number(el.dataset.count)));
+  $("gridCount").textContent=state.companies.length?state.companies.length+(state.companies.length===1?" conta":" contas"):"";
+  $("bulkChecks").innerHTML=active.map(c=>{
+    const checked=!drafts.__checks||drafts.__checks.includes(c.id);
+    return `<label class="chip"><input type="checkbox" class="bulkCheck" value="${c.id}"${checked?" checked":""}>${esc(c.name)}</label>`;
+  }).join("")||'<span class="mut">Nenhuma empresa ativa.</span>';
+  if(drafts.__bulk)$("bulkText").value=drafts.__bulk;
+  $("grid").innerHTML=state.companies.map(c=>{
+    const sum=lastSummary(c.id),cmd=lastCommand(c.id);
+    const initial=esc((c.name||"?").trim().charAt(0).toUpperCase()||"?");
+    return `<article class="card company ${c.active?"":"inactive"}">
+      <div class="company-top">
+        <div class="avatar">${initial}</div>
+        <div>
+          <div class="company-name">${esc(c.name)}</div>
+          <div class="vigia ${!c.active?"off":(c.lastContactAt?"ok":"warn")}">${!c.active?"<strong>Vigia: sem receber comandos</strong> · empresa desativada":(c.lastContactAt?"<strong>Vigia: ativo</strong> · último contato do agente "+fmt(c.lastContactAt):"<strong>Vigia: sem contato ainda</strong> · cole o prompt de instalação na conta Muse desta empresa")}</div>
+        </div>
+        <span class="pill ${c.active?"on":""}"><span class="dot"></span>${c.active?"ativa":"desativada"}</span>
+      </div>
+      <div class="meta">
+        <div class="meta-label">Último resumo</div>
+        <div class="meta-text ${sum?"":"empty"}">${sum?esc(sum.text):"Nenhum resumo ainda."}</div>
+      </div>
+      <div class="meta">
+        <div class="meta-label">Último comando</div>
+        <div class="meta-text ${cmd?"":"empty"}">${cmd?esc(cmd.text)+' '+badgeFor(cmd):"Nenhum comando ainda."}</div>
+        ${cmd&&cmd.response?`<div class="company-response ${cmd.status==="aguardando_aprovacao"?"waiting":cmd.status==="erro"?"failed":""}${(!firstRender&&prevResponse[c.id]!==cmd.id)?" resp-in":""}"><div class="company-response-head"><div class="meta-label">${cmd.status==="aguardando_aprovacao"?"Plano aguardando sua aprovação":cmd.status==="erro"?"Erro retornado":"Resposta recebida"}</div><button class="ghost expand-response" type="button" onclick="openResponse('${cmd.id}')" aria-label="Ampliar resposta de ${esc(c.name)}">Ampliar</button></div><div class="company-response-text" data-command-id="${cmd.id}" tabindex="0" aria-label="Resposta de ${esc(c.name)}">${esc(cmd.response)}</div>${cmd.source?`<div class="cmd-source">Fonte: ${esc(cmd.source)}</div>`:""}</div>`:""}
+      </div>
+      ${c.active?`<div class="composer"><div class="voice-wrap"><input id="cmd-${c.id}" placeholder="Comando para esta loja" aria-label="Comando para ${esc(c.name)}"><button type="button" class="mic-btn" data-voice-target="cmd-${c.id}" aria-label="Ditar comando para ${esc(c.name)}" aria-pressed="false" title="Ditar por voz"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg></button></div><button onclick="sendOne('${c.id}')">Enviar</button></div><div class="voice-status" id="voice-status-${c.id}" aria-live="polite"></div>`:""}
+      <div class="company-actions">
+        <button class="ghost small" onclick="renameCo('${c.id}')">Renomear</button>
+        <button class="ghost small" onclick="regenCo('${c.id}')">Nova chave + prompt</button>
+        <button class="ghost small" onclick="toggleCo('${c.id}',${!c.active})">${c.active?"Desativar":"Reativar"}</button>
+        <button class="danger small" onclick="openDeleteCo('${c.id}')">Excluir</button>
+      </div>
+      <div id="prompt-${c.id}" class="prompt-box">${promptCache[c.id]||""}</div>
+    </article>`;}).join("")||'<div class="empty-state"><strong>Nenhuma empresa ainda</strong>Toque em + Adicionar conta/empresa para criar a primeira mini tela.</div>';
+  Object.entries(drafts).forEach(([id,value])=>{const el=$(id);if(el&&id.startsWith("cmd-"))el.value=value;});
+  document.querySelectorAll("[id^='cmd-']").forEach(el=>{
+    el.addEventListener("keydown",e=>{if(e.key==="Enter")sendOne(el.id.slice(4));});
+  });
+  document.querySelectorAll(".company-response-text[data-command-id]").forEach(el=>{
+    if(responseScrolls[el.dataset.commandId])el.scrollTop=responseScrolls[el.dataset.commandId];
+  });
+  syncVoiceButtons();
+  const filterSel=$("historyFilter");
+  const filterOptions='<option value="">Todas as lojas</option>'+state.companies.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+  if(filterSel.innerHTML!==filterOptions)filterSel.innerHTML=filterOptions;
+  if(historyFilter&&!state.companies.some(c=>c.id===historyFilter))historyFilter="";
+  filterSel.value=historyFilter;
+  const visibleCommands=historyFilter?state.commands.filter(cmd=>cmd.companyId===historyFilter):state.commands;
+  $("history").innerHTML=visibleCommands.map(cmd=>{
+    const open=historyIsOpen(cmd);
+    return `<div class="cmd ${open?"open":""}">
+      <button type="button" class="cmd-row hist-toggle" data-id="${esc(cmd.id)}" aria-expanded="${open?"true":"false"}" aria-label="${open?"Fechar":"Abrir"} comando de ${esc(cmd.companyName||cmd.companyId)}">
+        <span class="cmd-chev" aria-hidden="true">›</span>
+        <strong>${esc(cmd.companyName||cmd.companyId)}</strong>
+        ${badgeFor(cmd)}
+        <span class="when">${fmt(cmd.createdAt)}</span>
+      </button>
+      ${open?`<div class="cmd-body${cmd.id===justOpenedId?" just-opened":""}">
+        <div class="cmd-q-label">Pergunta</div>
+        <div class="cmd-text">${esc(cmd.text)}</div>
+        ${cmd.response?`<div class="cmd-q-label" style="margin-top:14px">${cmd.status==="aguardando_aprovacao"?"Plano aguardando sua aprovação":cmd.status==="erro"?"Erro retornado":"Resposta"}</div><div class="cmd-response">${esc(cmd.response)}</div>`:`<div class="cmd-meta">Sem resposta ainda.</div>`}
+        ${cmd.source?`<div class="cmd-source">Fonte: ${esc(cmd.source)}</div>`:""}
+        <div class="cmd-meta">Solicitado em ${fmt(cmd.createdAt)} · origem ${esc(cmd.origin)}${cmd.respondedAt?" · respondido em "+fmt(cmd.respondedAt):""}</div>
+        ${cmd.status==="aguardando_aprovacao"?`<div class="cmd-actions"><button class="small" onclick="decide('${cmd.id}','aprovar')">Aprovar e executar</button><button class="ghost small" onclick="decide('${cmd.id}','recusar')">Recusar</button></div>`:""}
+      </div>`:""}
+    </div>`;}).join("")||`<p class="mut" style="padding:18px 0">${historyFilter?"Sem comandos desta loja ainda.":"Sem comandos ainda. Envie o primeiro pela mini tela de uma empresa."}</p>`;
+  document.querySelectorAll(".hist-toggle").forEach(el=>{
+    el.addEventListener("click",()=>{
+      const cmd=state.commands.find(c=>c.id===el.dataset.id);
+      if(!cmd)return;
+      historyOpen[cmd.id]=!historyIsOpen(cmd);
+      justOpenedId=historyOpen[cmd.id]?cmd.id:null;
+      render();
+      justOpenedId=null;
+    });
+  });
+
+  const summaryScrolls={};
+  document.querySelectorAll(".summary-text[data-company-id]").forEach(el=>{summaryScrolls[el.dataset.companyId]=el.scrollTop;});
+  const waitingByCompany={};
+  state.commands.filter(c=>c.status==="aguardando_aprovacao").forEach(c=>{waitingByCompany[c.companyId]=(waitingByCompany[c.companyId]||0)+1;});
+  const waitingCompanies=active.filter(c=>waitingByCompany[c.id]);
+  $("summaries").innerHTML=
+    (waitingCompanies.length?`<div class="summary-alert"><strong>${waiting} ${waiting===1?"comando aguardando":"comandos aguardando"} sua aprovação</strong> em ${waitingCompanies.map(c=>esc(c.name)).join(", ")}. Nada executa sem o seu clique.<br><button class="small" type="button" onclick="focusHistory('${waitingCompanies[0].id}')">Ver no histórico</button></div>`:"")+
+    (active.map(c=>{
+      const sum=lastSummary(c.id);
+      const wait=waitingByCompany[c.id]||0;
+      return `<div class="summary-item">
+        <div class="summary-item-head"><strong>${esc(c.name)}</strong>${wait?statusBadge("aguardando_aprovacao"):""}<span class="summary-when">${sum?"resumo de "+fmt(sum.createdAt):""}</span></div>
+        <div class="vigia ${c.lastContactAt?"ok":"warn"}">${c.lastContactAt?"<strong>Vigia: ativo</strong> · último contato do agente "+fmt(c.lastContactAt):"<strong>Vigia: sem contato ainda</strong> · cole o prompt de instalação na conta Muse desta empresa"}</div>
+        ${sum?`<div class="summary-text" data-company-id="${esc(c.id)}" tabindex="0" aria-label="Resumo de ${esc(c.name)}">${esc(sum.text)}</div>`:`<p class="summary-empty">Sem resumo ainda. O resumo do dia chega no horário combinado, às 9h, enviado pelo agente desta empresa.</p>`}
+      </div>`;
+    }).join("")||'<p class="mut">Nenhuma empresa ativa. Adicione uma empresa para acompanhar resumo e vigia aqui.</p>');
+  document.querySelectorAll(".summary-text[data-company-id]").forEach(el=>{
+    if(summaryScrolls[el.dataset.companyId])el.scrollTop=summaryScrolls[el.dataset.companyId];
+  });
+
+  if(openResponseId){
+    const openCmd=state.commands.find(c=>c.id===openResponseId&&c.response);
+    if(openCmd)fillResponseModal(openCmd);else closeResponse();
+  }
+  state.commands.forEach(cmd=>{prevStatus[cmd.id]=cmd.status;});
+  state.companies.forEach(c=>{const cmd=lastCommand(c.id);prevResponse[c.id]=cmd&&cmd.response?cmd.id:null;});
+  if(firstRender){firstRender=false;playEntrance();}
+}
+
+/* ---------- comando por voz (reconhecimento do navegador, sem custo) ---------- */
+let activeVoice=null;
+const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+/* No iOS, navegadores de terceiros usam o motor do Safari, mas o serviço de
+   reconhecimento da Apple pode não liberar o ditado para eles. Confirmado no
+   Chrome do iPhone: ditado ativo e ainda assim indisponível; no Safari funciona. */
+const IS_IOS_THIRD_PARTY_BROWSER=IS_IOS&&/CriOS|EdgiOS|FxiOS|OPiOS|OPT\/|YaBrowser|DuckDuckGo/.test(navigator.userAgent);
+const voiceStatusTimers={},voiceMessages={};
+const MIC_SVG='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>';
+const STOP_SVG='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+function voiceStatusEl(targetId){
+  if(targetId==="bulkText")return $("bulkVoiceMsg");
+  return $("voice-status-"+targetId.slice(4));
+}
+function setVoiceStatus(targetId,text,clearAfter){
+  const el=voiceStatusEl(targetId);if(!el)return;
+  if(voiceStatusTimers[targetId])clearTimeout(voiceStatusTimers[targetId]);
+  delete voiceStatusTimers[targetId];
+  el.textContent=text||"";
+  el.classList.toggle("on",!!text);
+  if(text)voiceMessages[targetId]=text;else delete voiceMessages[targetId];
+  if(text&&clearAfter)voiceStatusTimers[targetId]=setTimeout(()=>setVoiceStatus(targetId,""),clearAfter);
+}
+function showVoiceMessage(targetId,text){
+  setVoiceStatus(targetId,text,10000);
+  showToast(text);
+}
+function voiceErrorMessage(code){
+  if(code==="not-allowed")return IS_IOS
+    ?"Microfone negado. No iPhone, abra Ajustes > Safari > Microfone, permita para este site e toque de novo."
+    :"Microfone negado. Permita o microfone para este site no navegador e toque de novo.";
+  if(code==="service-not-allowed"){
+    if(IS_IOS_THIRD_PARTY_BROWSER)return "Ditado indisponível neste navegador do iPhone. Abra a Central no Safari ou adicione à tela de início pelo Safari para usar o microfone. Neste navegador, use o microfone do teclado no campo de comando.";
+    return IS_IOS
+      ?"Ditado indisponível. No iPhone, abra Ajustes > Geral > Teclado e ative Ativar Ditado; depois toque de novo."
+      :"Serviço de ditado indisponível neste navegador. Use o microfone do teclado no campo de comando.";
+  }
+  if(code==="no-speech")return "Não ouvi nenhuma fala. Toque no microfone e fale logo em seguida.";
+  if(code==="audio-capture")return "Não encontrei um microfone disponível. Confira o microfone do aparelho e tente de novo.";
+  if(code==="network")return "A transcrição falhou por conexão. Tente de novo ou use o microfone do teclado.";
+  if(code==="language-not-supported")return "Ditado em português indisponível neste navegador. Use o microfone do teclado no campo de comando.";
+  if(code==="aborted")return "Ditado interrompido. Toque no microfone para tentar de novo.";
+  return "Não consegui iniciar o ditado agora. Toque de novo ou use o microfone do teclado.";
+}
+function syncVoiceButtons(){
+  document.querySelectorAll("[data-voice-target]").forEach(btn=>{
+    const on=!!activeVoice&&activeVoice.targetId===btn.dataset.voiceTarget;
+    btn.classList.toggle("listening",on);
+    btn.setAttribute("aria-pressed",on?"true":"false");
+    btn.innerHTML=on?STOP_SVG:MIC_SVG;
+    btn.title=on?"Parar de ouvir":"Ditar por voz";
+    if(on)btn.setAttribute("aria-label","Parar de ouvir");
+  });
+  if(activeVoice)setVoiceStatus(activeVoice.targetId,activeVoice.stopping
+    ?"Finalizando a transcrição…"
+    :(IS_IOS?"Ouvindo… fale uma frase. Ao terminar, o texto entra no campo.":"Ouvindo… fale o comando. Toque no microfone para parar."));
+  else Object.entries(voiceMessages).forEach(([targetId,text])=>{
+    const el=voiceStatusEl(targetId);if(el){el.textContent=text;el.classList.add("on");}
+  });
+}
+function voiceFieldText(session){
+  session=session||activeVoice;
+  if(!session)return;
+  const field=$(session.targetId);if(!field)return;
+  const spoken=(session.finalText+" "+session.interimText).trim();
+  field.value=session.baseText+(spoken?(session.baseText?" ":"")+spoken:"");
+  field.dispatchEvent(new Event("input",{bubbles:true}));
+}
+function finishVoice(session){
+  if(activeVoice!==session)return false;
+  session.interimText="";
+  voiceFieldText(session);
+  activeVoice=null;
+  syncVoiceButtons();
+  return true;
+}
+function stopVoice(cancel){
+  if(!activeVoice)return;
+  const session=activeVoice;
+  if(cancel){
+    session.cancelled=true;
+    activeVoice=null;
+    try{if(session.recognition.abort)session.recognition.abort();else session.recognition.stop();}catch(e){}
+    setVoiceStatus(session.targetId,"");
+    syncVoiceButtons();
+    return;
+  }
+  if(session.stopping)return;
+  session.stopping=true;
+  syncVoiceButtons();
+  try{session.recognition.stop();}
+  catch(e){if(finishVoice(session))setVoiceStatus(session.targetId,"");}
+}
+function voiceWarning(targetId){
+  showVoiceMessage(targetId,IS_IOS_THIRD_PARTY_BROWSER
+    ?"Ditado indisponível neste navegador do iPhone. Abra a Central no Safari ou adicione à tela de início pelo Safari para usar o microfone. Neste navegador, use o microfone do teclado no campo de comando."
+    :(IS_IOS
+      ?"Este navegador do iPhone não oferece ditado aqui. Atualize o iOS ou use o microfone do teclado no campo de comando."
+      :"Voz não disponível neste navegador. Use o microfone do teclado no campo de comando."));
+}
+function toggleVoice(targetId){
+  if(activeVoice&&activeVoice.targetId===targetId){stopVoice(false);return;}
+  if(activeVoice)stopVoice(true);
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const field=$(targetId);
+  if(!Recognition||!field){voiceWarning(targetId);return;}
+  let recognition;
+  try{recognition=new Recognition();}
+  catch(e){showVoiceMessage(targetId,voiceErrorMessage("service-not-allowed"));return;}
+  recognition.lang="pt-BR";
+  /* No iPhone, contínuo + parcial pode segurar o microfone sem entregar texto.
+     Uma frase por toque encerra no fim da fala; tocar de novo acrescenta. */
+  recognition.continuous=!IS_IOS;
+  recognition.interimResults=!IS_IOS;
+  recognition.maxAlternatives=1;
+  const session={recognition,targetId,baseText:field.value.trim(),finalText:"",interimText:"",failed:false,stopping:false,cancelled:false,gotFinal:false};
+  activeVoice=session;
+  recognition.onresult=event=>{
+    if(activeVoice!==session||session.cancelled)return;
+    if(IS_IOS){
+      const finals=[];
+      for(let i=0;i<event.results.length;i++){
+        const result=event.results[i],text=result[0]&&result[0].transcript?result[0].transcript.trim():"";
+        if(text&&result.isFinal)finals.push(text);
+      }
+      if(finals.length){session.finalText=finals.join(" ");session.gotFinal=true;}
+      session.interimText="";
+    }else{
+      let interim="";
+      for(let i=event.resultIndex;i<event.results.length;i++){
+        const result=event.results[i],text=result[0]&&result[0].transcript?result[0].transcript.trim():"";
+        if(!text)continue;
+        if(result.isFinal){session.finalText=(session.finalText+" "+text).trim();session.gotFinal=true;}
+        else interim=(interim+" "+text).trim();
+      }
+      session.interimText=interim;
+    }
+    voiceFieldText(session);
+  };
+  recognition.onerror=event=>{
+    if(activeVoice!==session||session.cancelled)return;
+    session.failed=true;
+    const code=event&&event.error?event.error:"";
+    finishVoice(session);
+    if(code==="aborted"&&session.stopping)setVoiceStatus(targetId,"");
+    else showVoiceMessage(targetId,voiceErrorMessage(code));
+  };
+  recognition.onend=()=>{
+    if(activeVoice!==session||session.cancelled)return;
+    const hadFinal=session.gotFinal,failed=session.failed;
+    finishVoice(session);
+    if(failed)return;
+    if(hadFinal){
+      setVoiceStatus(targetId,IS_IOS?"Texto acrescentado. Toque no microfone para falar mais.":"",IS_IOS?6000:0);
+      const f=$(targetId);if(f)f.focus();
+    }else showVoiceMessage(targetId,voiceErrorMessage("no-speech"));
+  };
+  try{
+    /* Direto no toque: o iPhone exige gesto do usuário para abrir o microfone. */
+    recognition.start();
+    syncVoiceButtons();
+  }catch(e){
+    if(activeVoice===session)activeVoice=null;
+    syncVoiceButtons();
+    showVoiceMessage(targetId,voiceErrorMessage(IS_IOS?"service-not-allowed":""));
+  }
+}
+document.addEventListener("click",event=>{
+  const btn=event.target.closest("[data-voice-target]");
+  if(btn)toggleVoice(btn.dataset.voiceTarget);
+});
+async function send(ids,text){
+  await api("/api/commands",{method:"POST",body:JSON.stringify({companyIds:ids,text,commandId:crypto.randomUUID(),origin:"Dono"})});
+  await load();
+}
+window.sendOne=async id=>{if(activeVoice&&activeVoice.targetId==="cmd-"+id)stopVoice(true);const el=$("cmd-"+id);if(!el||!el.value.trim())return;const text=el.value.trim();el.value="";await send([id],text);};
+window.renameCo=async id=>{const c=state.companies.find(x=>x.id===id);const name=prompt("Novo nome da empresa:",c.name);if(!name||!name.trim())return;await api("/api/companies",{method:"PATCH",body:JSON.stringify({id,name:name.trim()})});await load();};
+window.toggleCo=async(id,active)=>{
+  const c=state.companies.find(x=>x.id===id);
+  if(!active&&!confirm("Desativar "+(c?c.name:"esta empresa")+"? O vigia desta empresa para de receber comandos: a chave para de funcionar e o agente dela não acorda mais pela central. O card fica guardado e você pode reativar depois, com a mesma chave, sem colar prompt de novo. As outras empresas não são afetadas."))return;
+  await api("/api/companies",{method:"PATCH",body:JSON.stringify({id,active})});await load();
+};
+let deleteTarget=null;
+window.openDeleteCo=id=>{
+  const c=state.companies.find(x=>x.id===id);if(!c)return;
+  deleteTarget=c;
+  $("deleteTitle").textContent="Excluir "+c.name+"?";
+  $("deleteText").innerHTML="Você está excluindo <strong>"+esc(c.name)+"</strong> de vez. O vigia desta empresa para de receber comandos: excluir mata a chave e o sinal, então o vigia já instalado na conta Muse dela fica sem função, até você cadastrar a empresa de novo e colar um novo prompt de instalação naquela conta. Os comandos, respostas, resumos e o histórico dessa empresa saem do dashboard. Não dá para desfazer. As outras empresas não são afetadas.";
+  $("deleteConfirmName").value="";$("deleteErr").textContent="";
+  $("btnDeleteConfirm").disabled=true;
+  $("deleteModal").classList.remove("hidden");
+  setTimeout(()=>$("deleteConfirmName").focus(),50);
+};
+function closeDeleteCo(){deleteTarget=null;$("deleteModal").classList.add("hidden");}
+$("btnResponseClose").onclick=closeResponse;
+$("responseModal").addEventListener("click",e=>{if(e.target===$("responseModal"))closeResponse();});
+$("btnDeleteCancel").onclick=closeDeleteCo;
+$("deleteModal").addEventListener("click",e=>{if(e.target===$("deleteModal"))closeDeleteCo();});
+function openMenu(){
+  $("sideMenu").classList.add("open");$("menuBackdrop").classList.add("open");
+  $("sideMenu").setAttribute("aria-hidden","false");$("btnMenu").setAttribute("aria-expanded","true");
+  document.body.style.overflow="hidden";
+  setTimeout(()=>$("btnMenuClose").focus(),60);
+}
+function closeMenu(){
+  if(!$("sideMenu").classList.contains("open"))return;
+  $("sideMenu").classList.remove("open");$("menuBackdrop").classList.remove("open");
+  $("sideMenu").setAttribute("aria-hidden","true");$("btnMenu").setAttribute("aria-expanded","false");
+  document.body.style.overflow="";
+  $("btnMenu").focus();
+}
+$("btnMenu").onclick=openMenu;
+$("btnMenuClose").onclick=closeMenu;
+$("menuBackdrop").addEventListener("click",closeMenu);
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("sideMenu").classList.contains("open"))closeMenu();else if(!$("responseModal").classList.contains("hidden"))closeResponse();else if(!$("deleteModal").classList.contains("hidden"))closeDeleteCo();});
+$("deleteConfirmName").addEventListener("input",()=>{
+  $("btnDeleteConfirm").disabled=!deleteTarget||$("deleteConfirmName").value!==deleteTarget.name;
+});
+$("deleteConfirmName").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!$("btnDeleteConfirm").disabled)$("btnDeleteConfirm").click();
+});
+$("btnDeleteConfirm").onclick=async()=>{
+  if(!deleteTarget)return;
+  const btn=$("btnDeleteConfirm");btn.disabled=true;btn.textContent="Excluindo…";
+  try{
+    const gone=deleteTarget;
+    await api("/api/companies",{method:"DELETE",body:JSON.stringify({id:gone.id,confirmName:$("deleteConfirmName").value})});
+    delete promptCache[gone.id];
+    state.companies=state.companies.filter(c=>c.id!==gone.id);
+    state.commands=state.commands.filter(c=>c.companyId!==gone.id);
+    state.summaries=state.summaries.filter(x=>x.companyId!==gone.id);
+    closeDeleteCo();
+    render();
+    showToast(gone.name+" excluída. A limpeza do histórico termina em segundo plano.");
+    triggerCleanup();
+  }catch(e){
+    $("deleteErr").textContent=e.message;
+    btn.disabled=$("deleteConfirmName").value!==deleteTarget.name;
+  }finally{btn.textContent="Excluir de vez";}
+};
+window.regenCo=async id=>{if(!confirm("Gerar chave nova? A chave antiga para de funcionar na hora. Você recebe um prompt novo para colar na conta."))return;const d=await api("/api/companies",{method:"PUT",body:JSON.stringify({id})});showPrompt($("prompt-"+id),d,id);};
+window.decide=async(commandId,decision)=>{await api("/api/commands",{method:"PATCH",body:JSON.stringify({commandId,decision})});await load();};
+function showPrompt(el,d,cacheId){
+  const html=`<p class="mut"><strong style="color:var(--txt)">${esc(d.company.name)} pronta.</strong> Siga os passos abaixo. A chave e o prompt aparecem só aqui, uma vez.</p>
+  <ol class="install-steps">
+    <li><strong>Copie o prompt de instalação</strong> no botão abaixo do prompt.</li>
+    <li><strong>Cole o prompt na conta Muse</strong> desta empresa, pelo computador onde ela já está logada.</li>
+    <li><strong>Quando o agente pedir a chave</strong> na página segura, copie a chave separada no bloco laranja logo abaixo e cole somente na página segura, nunca no chat.</li>
+    <li><strong>Aguarde a confirmação</strong> de instalação no chat daquela conta e aqui na mini tela.</li>
+  </ol>
+  <div class="key-block">
+    <div class="meta-label">Chave desta empresa</div>
+    <div class="key-value" id="key-${d.company.id}">${esc(d.apiKey||"")}</div>
+    <p>Quando o agente pedir a chave na página segura, cole esta chave aqui. Copie só a chave, sem o prompt.</p>
+    <button class="small" onclick="navigator.clipboard.writeText(document.getElementById('key-${d.company.id}').innerText.trim()).then(()=>this.textContent='Chave copiada')">Copiar só a chave</button>
+  </div>
+  <div class="meta-label">Prompt de instalação</div>
+  <pre id="pre-${d.company.id}">${esc(d.installPrompt)}</pre>
+  <button class="small" onclick="navigator.clipboard.writeText(document.getElementById('pre-${d.company.id}').innerText).then(()=>this.textContent='Copiado')">Copiar prompt de instalação</button>`;
+  if(cacheId)promptCache[cacheId]=html;
+  el.innerHTML=html;
+}
+$("btnOwnerName").onclick=async()=>{const ownerName=$("ownerName").value.trim();await api("/api/companies",{method:"PATCH",body:JSON.stringify({action:"owner-name",ownerName})});state.ownerName=ownerName;$("ownerNameMsg").textContent=ownerName?"Nome salvo. Os próximos prompts saem como: Eu sou "+ownerName+".":"Nome apagado. Os próximos prompts usam a forma neutra, sem nome próprio.";};
+$("btnLogin").onclick=async()=>{try{await api("/api/login",{method:"POST",body:JSON.stringify({password:$("password").value,code:$("loginCode").value.trim()})});$("password").value="";$("loginCode").value="";await load();}catch(e){const el=$("loginErr");el.classList.remove("info");el.textContent=e.message;}};
+$("loginCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("btnLogin").click();});
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("btnLogin").click();});
+$("btnSetup").onclick=async()=>{
+  const password=$("setupPassword").value,confirm=$("setupConfirm").value;
+  if(password.length<8){$("setupErr").textContent="A senha precisa de pelo menos 8 caracteres.";return;}
+  if(password!==confirm){$("setupErr").textContent="A confirmação não bate com a senha.";return;}
+  try{
+    await api("/api/login",{method:"POST",body:JSON.stringify({action:"setup",password,confirm,ownerName:$("setupOwnerName").value.trim()})});
+    $("setupPassword").value="";$("setupConfirm").value="";
+    await load();
+    $("totpBanner").classList.remove("hidden");
+    $("securityCard").scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(e){$("setupErr").textContent=e.message;}
+};
+$("setupConfirm").addEventListener("keydown",e=>{if(e.key==="Enter")$("btnSetup").click();});
+$("btnAdd").onclick=()=>{$("addBox").classList.toggle("hidden");if(!$("addBox").classList.contains("hidden")){$("addBox").scrollIntoView({behavior:"smooth",block:"start"});$("newName").focus();}};
+$("btnCreate").onclick=async()=>{
+  const name=$("newName").value.trim();if(!name)return;
+  const d=await api("/api/companies",{method:"POST",body:JSON.stringify({name})});
+  $("newName").value="";await load();$("addBox").classList.remove("hidden");showPrompt($("newResult"),d);
+};
+$("newName").addEventListener("keydown",e=>{if(e.key==="Enter")$("btnCreate").click();});
+$("btnBulk").onclick=async()=>{
+  if(activeVoice&&activeVoice.targetId==="bulkText")stopVoice(true);
+  const ids=[...document.querySelectorAll(".bulkCheck:checked")].map(x=>x.value);
+  const text=$("bulkText").value.trim();
+  if(!ids.length||!text){$("bulkMsg").textContent="Selecione ao menos uma empresa e escreva o comando.";return;}
+  await send(ids,text);$("bulkText").value="";$("bulkMsg").textContent="Enviado para "+ids.length+" empresa(s).";
+};
+
+const auditLabel=t=>({"login_ok":"Entrada autorizada","login_recusado":"Entrada recusada","bloqueio_temporario":"Bloqueio temporário por tentativas","senha_criada_primeiro_acesso":"Senha criada no primeiro acesso","criacao_senha_recusada":"Criação de senha recusada","codigo_celular_ativacao_iniciada":"Ativação do código iniciada","codigo_celular_ativacao_cancelada":"Ativação do código cancelada","codigo_celular_ativado":"Código do celular ativado","codigo_celular_confirmacao_recusada":"Confirmação do código recusada","codigo_celular_desativado":"Código do celular desativado","codigo_celular_desativacao_recusada":"Desativação recusada","codigo_recuperacao_usado":"Código de recuperação usado","empresa_excluida":"Empresa excluída","senha_alterada":"Senha alterada","senha_alteracao_recusada":"Troca de senha recusada"}[t]||t);
+async function loadSecurity(){
+  try{
+    const d=await api("/api/security");
+    $("totpStatus").textContent=d.totpEnabled
+      ?"Ativado. O login pede senha mais o código do aplicativo. Códigos de recuperação restantes: "+d.recoveryRemaining+"."
+      :"Desativado. Ative para o login pedir, além da senha, o código do aplicativo autenticador no seu celular.";
+    $("totpOff").classList.toggle("hidden",d.totpEnabled);
+    $("totpOn").classList.toggle("hidden",!d.totpEnabled);
+    if(d.totpEnabled)$("totpBanner").classList.add("hidden");
+    $("passwordCodeField").classList.toggle("hidden",!d.totpEnabled);
+    $("auditList").innerHTML=(d.audit||[]).map(a=>`<div class="audit-item"><span>${esc(auditLabel(a.type))}${a.detail?' <span class="mut">('+esc(a.detail)+')</span>':""}</span><span class="when">${fmt(a.at)}</span></div>`).join("")||'<p class="mut">Nenhum registro ainda.</p>';
+  }catch(e){}
+}
+const secMsg=(text,ok)=>{const el=$("securityMsg");el.classList.toggle("info",!!ok);el.textContent=text;};
+$("btnBannerTotp").onclick=()=>{$("securityCard").scrollIntoView({behavior:"smooth",block:"start"});$("btnTotpStart").click();};
+$("btnTotpStart").onclick=async()=>{
+  try{
+    const d=await api("/api/security",{method:"POST",body:JSON.stringify({action:"totp-start"})});
+    $("totpSetup").classList.remove("hidden");
+    $("manualKey").textContent=d.secret.replace(/(.{4})/g,"$1 ").trim();
+    try{
+      const qr=qrcode(0,"M");qr.addData(d.otpauth);qr.make();
+      $("qrBox").innerHTML=qr.createImgTag(5,8,"QR code para o aplicativo autenticador");
+    }catch(e){$("qrBox").innerHTML='<span style="color:#111;font-size:13px">Use a chave manual ao lado.</span>';}
+    secMsg("Escaneie o QR code e digite o código de 6 dígitos para confirmar.",true);
+    $("totpConfirmCode").focus();
+  }catch(e){secMsg(e.message);}
+};
+$("btnTotpConfirm").onclick=async()=>{
+  try{
+    const d=await api("/api/security",{method:"POST",body:JSON.stringify({action:"totp-confirm",code:$("totpConfirmCode").value.trim()})});
+    $("totpSetup").classList.add("hidden");$("totpConfirmCode").value="";$("qrBox").innerHTML="";$("manualKey").textContent="";
+    $("recoveryBox").innerHTML=`<p class="mut" style="margin-top:16px"><strong style="color:var(--txt)">Códigos de recuperação.</strong> Guarde em lugar seguro: aparecem uma única vez e cada um funciona uma vez, se você perder o celular.</p><pre id="recoveryPre">${esc((d.recoveryCodes||[]).join("\n"))}</pre><button class="small" onclick="navigator.clipboard.writeText(document.getElementById('recoveryPre').innerText).then(()=>this.textContent='Copiado')">Copiar códigos de recuperação</button>`;
+    secMsg("Código do celular ativado. No próximo login, senha mais código.",true);
+    await loadSecurity();
+  }catch(e){secMsg(e.message);}
+};
+$("btnTotpCancel").onclick=async()=>{
+  const btn=$("btnTotpCancel"),confirmBtn=$("btnTotpConfirm");
+  btn.disabled=true;confirmBtn.disabled=true;
+  try{
+    await api("/api/security",{method:"POST",body:JSON.stringify({action:"totp-cancel"})});
+    $("totpSetup").classList.add("hidden");
+    $("totpConfirmCode").value="";$("qrBox").innerHTML="";$("manualKey").textContent="";
+    secMsg("Ativação cancelada. Aquele QR code e aquela chave não valem mais; gere novos quando quiser ativar.",true);
+    await loadSecurity();
+  }catch(e){secMsg(e.message);}
+  finally{btn.disabled=false;confirmBtn.disabled=false;}
+};
+$("btnTotpDisable").onclick=async()=>{
+  if(!confirm("Desativar o código do celular? O login volta a pedir só a senha."))return;
+  try{
+    await api("/api/security",{method:"POST",body:JSON.stringify({action:"totp-disable",password:$("disablePassword").value,code:$("disableCode").value.trim()})});
+    $("disablePassword").value="";$("disableCode").value="";
+    secMsg("Código do celular desativado.",true);
+    await loadSecurity();
+  }catch(e){secMsg(e.message);}
+};
+$("btnPasswordChange").onclick=async()=>{
+  const msg=$("passwordChangeMsg"),btn=$("btnPasswordChange");
+  const password=$("newPassword").value,confirm=$("newPasswordConfirm").value;
+  msg.classList.remove("info");
+  if(password.length<8){msg.textContent="A nova senha precisa de pelo menos 8 caracteres.";return;}
+  if(password!==confirm){msg.textContent="A confirmação não bate com a nova senha.";return;}
+  btn.disabled=true;btn.textContent="Trocando…";
+  try{
+    await api("/api/security",{method:"POST",body:JSON.stringify({action:"password-change",password,confirm,code:$("passwordCode").value.trim()})});
+    $("newPassword").value="";$("newPasswordConfirm").value="";$("passwordCode").value="";
+    msg.classList.add("info");msg.textContent="Senha alterada. Outros navegadores foram desconectados.";
+    await loadSecurity();
+  }catch(e){msg.textContent=e.message;}
+  finally{btn.disabled=false;btn.textContent="Trocar senha";}
+};
+$("historyFilter").addEventListener("change",e=>{historyFilter=e.target.value;render();});
+renderAccentDots();
+/* PWA: casca em cache para abrir rápido; API e dados sempre da rede (ver sw.js) */
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js").catch(()=>{});});}
+let installPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("btnInstallApp").classList.remove("hidden");});
+$("btnInstallApp").onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice.catch(()=>{});installPrompt=null;$("btnInstallApp").classList.add("hidden");};
+window.addEventListener("appinstalled",()=>{$("btnInstallApp").classList.add("hidden");});
+const _load=load;load=async()=>{await _load();if(!$("app").classList.contains("hidden"))loadSecurity();};
+load();setInterval(()=>{const a=document.activeElement;if(!$("app").classList.contains("hidden")&&!activeVoice&&!(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT")))load();},5000);
+</script>
+</body>
+</html>
